@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080c14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glowup HQ">
+<link rel="manifest" href="./manifest.json">
+<title>Projekt Oktober 2027 — S-Tier HQ</title>
+<style>
+:root{
+  --bg:#080c14;--bg2:#0c1220;--card:#0f1726;--card2:#152036;--border:#1e2f4b;
+  --text:#f1f5f9;--muted:#94a3b8;--dim:#64748b;
+  --cyan:#06b6d4;--cyan2:#22d3ee;--cyanGlow:rgba(6,182,212,.18);
+  --ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--purple:#a78bfa;
+  --radius:16px;--navH:68px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;overflow-x:hidden;line-height:1.45}
+body{padding-bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 18px)}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:var(--text);touch-action:manipulation}
+button{cursor:pointer;border:none;background:none}
+a{color:var(--cyan2)}
+.wrap{max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 14px 12px}
+
+/* Top HUD */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
+.brand{display:flex;flex-direction:column}
+.brand .eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan2);font-weight:700}
+.brand h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--card2);border:1px solid var(--border);color:var(--text);white-space:nowrap}
+.pill.cyan{background:var(--cyanGlow);border-color:rgba(34,211,238,.45);color:var(--cyan2)}
+.pill.ok{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.45);color:#6ee7b7}
+.pill.warn{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.45);color:#fcd34d}
+.pill.bad{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.45);color:#fca5a5}
+.pill.purple{background:rgba(167,139,250,.15);border-color:rgba(167,139,250,.45);color:#ddd6fe}
+
+/* Cards */
+.card{background:linear-gradient(180deg,var(--card) 0%,rgba(12,18,32,.96) 100%);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.card-t{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.sub{font-size:12px;color:var(--muted)}
+.tiny{font-size:11px;color:var(--dim)}
+.row{display:flex;align-items:center;gap:8px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kpi{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px}
+.kpi .val{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.kpi .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:2px}
+
+/* Progress bar */
+.bar{height:9px;background:#0a101b;border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--cyan2));border-radius:999px;transition:width .35s ease}
+.bar.ok>i{background:linear-gradient(90deg,#059669,#34d399)}
+.bar.bad>i{background:linear-gradient(90deg,#dc2626,#f87171)}
+.bar.warn>i{background:linear-gradient(90deg,#d97706,#fbbf24)}
+
+/* Hero XP */
+.hero{background:radial-gradient(circle at top right,rgba(6,182,212,.22),transparent 58%),linear-gradient(160deg,#0f1726,#0a111e);border:1px solid rgba(34,211,238,.28)}
+.rank-title{font-size:24px;font-weight:900;letter-spacing:-.02em;color:var(--cyan2);margin:0}
+.xp-big{font-size:14px;font-weight:700;color:var(--text)}
+
+/* Date bar */
+.datebar{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:7px 8px;margin-bottom:10px}
+.iconbtn{width:38px;height:38px;border-radius:10px;background:var(--card2);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--text);flex-shrink:0}
+.iconbtn:active{transform:scale(.95);background:var(--cyanGlow)}
+.date-center{text-align:center;flex:1;min-width:0}
+.date-main{font-size:15px;font-weight:800}
+.date-sub{font-size:11px;color:var(--muted)}
+.date-input{background:transparent;border:none;color:var(--text);font-weight:800;font-size:14px;text-align:center;width:100%}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:700;background:var(--card2);border:1px solid var(--border);color:var(--text);transition:transform .12s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--cyan),#0891b2);border-color:rgba(34,211,238,.6);color:#041016}
+.btn.danger{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.5);color:#fca5a5}
+.btn.ok{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.5);color:#6ee7b7}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn.full{width:100%}
+.btn.purple{background:rgba(167,139,250,.18);border-color:rgba(167,139,250,.55);color:#ede9fe}
+
+/* Banners */
+.banner{border-radius:12px;padding:10px 12px;font-size:12px;margin-bottom:10px;border:1px solid var(--border);background:var(--card2)}
+.banner.cyan{background:rgba(6,182,212,.1);border-color:rgba(34,211,238,.4);color:#cffafe}
+.banner.warn{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.4);color:#fde68a}
+.banner.bad{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.4);color:#fecaca}
+.banner.ok{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.4);color:#a7f3d0}
+
+/* Quests */
+.quest{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:13px;border:1px solid var(--border);background:var(--card2);margin-bottom:8px;transition:all .18s ease;cursor:pointer;user-select:none}
+.quest:last-child{margin-bottom:0}
+.quest:active{transform:scale(.99)}
+.quest.done{background:rgba(6,182,212,.11);border-color:rgba(34,211,238,.55)}
+.chk{width:24px;height:24px;border-radius:8px;border:2px solid var(--dim);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s;font-size:14px;font-weight:900;color:#041016}
+.quest.done .chk{background:var(--cyan2);border-color:var(--cyan2);box-shadow:0 0 12px rgba(34,211,238,.4)}
+.qbody{flex:1;min-width:0}
+.qtitle{font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qdesc{font-size:12px;color:var(--muted);margin-top:2px}
+.qtag{font-size:11px;font-weight:800;color:var(--cyan2);background:rgba(6,182,212,.14);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.quest.done .qtag{background:var(--cyan2);color:#041016}
+
+/* Mini Check items */
+.mcheck{display:flex;align-items:center;gap:10px;padding:10px;border-radius:11px;border:1px solid var(--border);background:var(--card2);margin-bottom:6px;cursor:pointer}
+.mcheck.done{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.08)}
+.mcheck .mchk{width:20px;height:20px;border-radius:6px;border:2px solid var(--dim);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#041016;flex-shrink:0}
+.mcheck.done .mchk{background:var(--ok);border-color:var(--ok)}
+.mcheck .mtext{font-size:13px;flex:1}
+.mcheck.done .mtext{color:var(--muted);text-decoration:line-through}
+
+/* Form inputs */
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.inp,select,textarea{width:100%;background:#0a101b;border:1px solid var(--border);border-radius:10px;padding:9px 11px;color:var(--text);outline:none}
+.inp:focus,select:focus,textarea:focus{border-color:var(--cyan2)}
+textarea{min-height:68px;resize:vertical}
+
+/* Range sliders */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:7px;border-radius:999px;background:#0a101b;border:1px solid var(--border);outline:none;margin:8px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--cyan2);border:2px solid #041016;box-shadow:0 0 10px rgba(34,211,238,.5);cursor:pointer}
+
+/* Timer */
+.timer-face{text-align:center;padding:10px 6px}
+.timer-time{font-size:44px;font-weight:900;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--cyan2);line-height:1}
+.timer-ex{font-size:16px;font-weight:800;margin-top:6px}
+.timer-tip{font-size:12px;color:var(--muted);margin-top:2px;min-height:34px}
+.steps-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 12px}
+.sdot{height:6px;flex:1;max-width:44px;border-radius:999px;background:var(--border)}
+.sdot.cur{background:var(--cyan2)}
+.sdot.fin{background:var(--ok)}
+
+/* Heatmap */
+.hm-scroll{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.hm-months{display:grid;grid-auto-flow:column;grid-auto-columns:15px;gap:3px;font-size:10px;color:var(--dim);margin-bottom:4px}
+.hm-grid{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px}
+.hm-cell{width:12px;height:12px;border-radius:3px;background:#111a2c;border:1px solid rgba(255,255,255,.04);cursor:pointer;padding:0}
+.hm-cell.l1{background:rgba(6,182,212,.28)}
+.hm-cell.l2{background:rgba(6,182,212,.58)}
+.hm-cell.l3{background:#06b6d4}
+.hm-cell.l4{background:#22d3ee;box-shadow:0 0 6px rgba(34,211,238,.55)}
+.hm-cell.sh{background:var(--purple);border-color:#ddd6fe}
+.hm-cell.pen{background:rgba(239,68,68,.28);border-color:var(--bad)}
+.hm-cell.soft{border-color:rgba(245,158,11,.55)}
+.hm-cell.sel{outline:2px solid #fff;outline-offset:1px}
+.hm-cell.pad{background:transparent;border:none;cursor:default}
+
+/* Accordions & Guide */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+.chip{padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--border);color:var(--muted);white-space:nowrap;flex-shrink:0}
+.chip.on{background:var(--cyanGlow);border-color:var(--cyan2);color:var(--cyan2)}
+details.acc{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:8px;overflow:hidden}
+details.acc summary{list-style:none;padding:13px 14px;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::after{content:"▸";color:var(--cyan2);font-size:13px;transition:transform .2s}
+details.acc[open] summary::after{transform:rotate(90deg)}
+details.acc .acc-b{padding:0 14px 14px;font-size:13px;color:#dbe7f5;border-top:1px solid rgba(30,47,75,.6)}
+details.acc .acc-b ul{padding-left:18px;margin:8px 0}
+details.acc .acc-b li{margin-bottom:5px}
+details.acc .acc-b p{margin:8px 0}
+.kv-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.kv-table th,.kv-table td{padding:6px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.kv-table th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+
+/* Reminder pills */
+.rem-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+/* Chart SVG */
+.chart-box{background:#090f1b;border:1px solid var(--border);border-radius:12px;padding:8px 6px 4px;margin-top:8px}
+.chart-box svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--muted);margin-top:6px;justify-content:center}
+.ldot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+/* Bottom Nav */
+nav.bnav{position:fixed;bottom:0;left:0;right:0;height:calc(var(--navH) + env(safe-area-inset-bottom));padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);background:rgba(8,12,20,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;z-index:50}
+.nb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;color:var(--dim);font-size:10px;font-weight:700;padding:4px 2px}
+.nb .ico{font-size:18px;line-height:1.1}
+.nb.on{color:var(--cyan2);background:rgba(6,182,212,.11)}
+
+/* Views */
+.view{display:none}
+.view.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* Toast & Modal */
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translateX(-50%) translateY(-80px);background:#0f1726;border:1px solid var(--cyan2);color:var(--text);padding:9px 15px;border-radius:999px;font-size:13px;font-weight:700;z-index:100;box-shadow:0 8px 28px rgba(0,0,0,.55);transition:transform .25s ease;pointer-events:none;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;max-width:420px;width:100%}
+.modal h3{margin:0 0 8px;font-size:17px}
+.modal p{margin:0 0 12px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="eyebrow">Projekt Oktober 2027</span>
+      <h1>S-Tier Glowup HQ</h1>
+    </div>
+    <span class="pill cyan" id="countdownPill">Lädt…</span>
+  </header>
+
+  <!-- VIEW 1: HEUTE -->
+  <section class="view on" id="v-today">
+    <div class="card hero" id="heroCard"></div>
+    <div id="backupAlert"></div>
+
+    <div class="datebar">
+      <button class="iconbtn" id="prevDay" aria-label="Vorheriger Tag">‹</button>
+      <div class="date-center">
+        <input type="date" class="date-input" id="datePicker">
+        <div class="date-sub" id="dateSub"></div>
+      </div>
+      <button class="iconbtn" id="nextDay" aria-label="Nächster Tag">›</button>
+    </div>
+
+    <div class="row" style="margin-bottom:10px;justify-content:space-between;flex-wrap:wrap">
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn sm" id="jumpToday">Heute</button>
+        <button class="btn sm" id="jumpStart">01.01.</button>
+        <button class="btn sm" id="jumpGym">04.01.</button>
+      </div>
+      <button class="btn sm" id="shieldBtn">🛡 Schild</button>
+    </div>
+
+    <div id="dayBanner"></div>
+
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">Daily Quests</span>
+        <span class="pill" id="dayXpPill">0 / 100 XP</span>
+      </div>
+      <div class="bar" style="margin-bottom:10px" id="dayBarWrap"><i id="dayBar" style="width:0%"></i></div>
+      <div id="questList"></div>
+      <div class="rem-list" id="dayReminders"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">Tages-Log</span>
+        <span class="tiny">Speichert automatisch lokal</span>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Gewicht morgens (kg)</label><input class="inp" type="number" step="0.1" inputmode="decimal" id="logWeight" placeholder="z.B. 73.2"></div>
+        <div class="field"><label>Schritte</label><input class="inp" type="number" step="100" inputmode="numeric" id="logSteps" placeholder="z.B. 10500"></div>
+        <div class="field"><label>Kalorien (MacroFactor)</label><input class="inp" type="number" step="10" inputmode="numeric" id="logKcal" placeholder="z.B. 3100"></div>
+        <div class="field"><label>Protein (g)</label><input class="inp" type="number" step="1" inputmode="numeric" id="logProtein" placeholder="z.B. 150"></div>
+        <div class="field"><label>WHOOP HRV</label><input class="inp" type="number" step="1" inputmode="numeric" id="logHrv" placeholder="Ø 118"></div>
+        <div class="field"><label>Schlafzeit (z.B. 23:25)</label><input class="inp" type="time" id="logBed"></div>
+      </div>
+      <div class="between" style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:9px 11px;margin-bottom:10px">
+        <div>
+          <div class="tiny" style="font-weight:700;text-transform:uppercase">Wasser</div>
+          <div style="font-size:17px;font-weight:800" id="waterVal">0,0 L</div>
+        </div>
+        <div class="row">
+          <button class="btn sm" id="wMinus">−0,5</button>
+          <button class="btn sm primary" id="wPlus">+0,5 L</button>
+        </div>
+      </div>
+      <div class="between" style="background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:9px 11px;margin-bottom:10px">
+        <div>
+          <div class="tiny" style="font-weight:700;text-transform:uppercase">Energy Drink (max 1/2 Tage, Stopp 14:00)</div>
+          <div style="font-size:13px;font-weight:700" id="energyVal">Kein Energy heute</div>
+        </div>
+        <button class="btn sm" id="energyToggle">Umschalten</button>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>Tagesnotiz / Training / Haut / Lernen</label>
+        <textarea id="logNote" placeholder="PRs, Energie, Haut-Feedback, Uni-Progress…"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">5-Min. Haltungs-Timer</span>
+        <span class="pill cyan" id="timerBadge">Bereit</span>
+      </div>
+      <div class="timer-face">
+        <div class="timer-time" id="timerClock">01:00</div>
+        <div class="timer-ex" id="timerEx">1. Chin Tucks</div>
+        <div class="timer-tip" id="timerTip">Kinn horizontal nach hinten ziehen (Doppelkinn), 2 Sek. halten — gegen vorgestreckten Kopf.</div>
+        <div class="steps-dots" id="timerDots"></div>
+        <div class="row" style="justify-content:center">
+          <button class="btn primary" id="timerStart">Start</button>
+          <button class="btn" id="timerNext">Weiter ▸</button>
+          <button class="btn" id="timerReset">Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: PROGRESS -->
+  <section class="view" id="v-progress">
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">273-Tage-Heatmap (01.01.–01.10.)</span>
+        <span class="tiny">Antippen → Tag öffnen</span>
+      </div>
+      <div class="hm-scroll">
+        <div class="hm-months" id="hmMonths"></div>
+        <div class="hm-grid" id="hmGrid"></div>
+      </div>
+      <div class="legend" style="margin-top:8px">
+        <span><i class="ldot" style="background:#111a2c;border:1px solid #334155"></i>Offen</span>
+        <span><i class="ldot" style="background:rgba(239,68,68,.5)"></i>&lt;70 (-50)</span>
+        <span><i class="ldot" style="background:#06b6d4"></i>70–99</span>
+        <span><i class="ldot" style="background:#22d3ee"></i>100 XP</span>
+        <span><i class="ldot" style="background:#a78bfa"></i>Schild</span>
+      </div>
+      <div class="banner cyan" id="hmTip" style="margin-top:10px;margin-bottom:0">Tippe auf ein Feld, um XP & Status zu sehen oder direkt zu diesem Tag zu springen.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">Season-Fortschritt & Boss-Checks</span>
+        <span class="pill cyan" id="bossXpPill">0 / 2.000 XP</span>
+      </div>
+      <div id="seasonList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">Gewichtsverlauf vs. Zielkurve</span>
+        <span class="pill" id="weightStatPill">—</span>
+      </div>
+      <div class="chart-box" id="weightChartBox"></div>
+      <div class="legend">
+        <span><i class="ldot" style="background:#22d3ee"></i>Eingetragen</span>
+        <span><i class="ldot" style="background:#10b981"></i>7-Tage-Schnitt</span>
+        <span><i class="ldot" style="background:#64748b"></i>Sweet-Spot-Ziel</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">Maße-Log (Monatlicher Check)</span>
+        <span class="tiny">Nur lokal gespeichert</span>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Datum</label><input class="inp" type="date" id="mDate"></div>
+        <div class="field"><label>Brust (cm)</label><input class="inp" type="number" step="0.5" id="mChest" placeholder="cm"></div>
+        <div class="field"><label>Schultern (cm)</label><input class="inp" type="number" step="0.5" id="mShoulders" placeholder="cm"></div>
+        <div class="field"><label>Taille (cm)</label><input class="inp" type="number" step="0.5" id="mWaist" placeholder="cm"></div>
+        <div class="field"><label>Oberarm (cm)</label><input class="inp" type="number" step="0.5" id="mArm" placeholder="cm"></div>
+        <div class="field"><label>Oberschenkel (cm)</label><input class="inp" type="number" step="0.5" id="mThigh" placeholder="cm"></div>
+      </div>
+      <button class="btn primary full" id="addMeasBtn">Maß-Eintrag speichern</button>
+      <div id="measList" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">Pre-Launch & Einmal-Quests</span>
+        <span class="pill" id="otqPill">0 / 0</span>
+      </div>
+      <div id="otqList"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: SIMULATOR -->
+  <section class="view" id="v-sim">
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">Bulk-to-Cut Simulator</span>
+        <span class="pill" id="simBadge">Lean Bulk</span>
+      </div>
+      <p class="sub" style="margin:0 0 8px">Teste dein Peak-Gewicht und deine Cut-Dauer bis zum Abflug (<span id="simEndTxt">01.10.2027</span>). Die Start-Wasserramp (+1,8 kg in W1–W3 durch Kreatin & Glykogen) wird sauber rausgerechnet.</p>
+
+      <div class="grid2" style="margin-bottom:8px">
+        <div class="kpi"><div class="val" id="simRateVal">0,00</div><div class="lbl">Bulk-Rate (kg/Wo.)</div></div>
+        <div class="kpi"><div class="val" id="simOctVal">0,0 kg</div><div class="lbl">Zielgewicht Abflug</div></div>
+        <div class="kpi"><div class="val" id="simCutDate">—</div><div class="lbl">Cut-Startdatum</div></div>
+        <div class="kpi"><div class="val" id="simKcalVal">—</div><div class="lbl">Überschuss / Defizit</div></div>
+      </div>
+
+      <div class="chart-box" id="simChartBox"></div>
+      <div class="legend">
+        <span><i class="ldot" style="background:#22d3ee"></i>Dein Szenario</span>
+        <span><i class="ldot" style="background:#64748b"></i>Sweet-Spot (83,5 → 78)</span>
+        <span><i class="ldot" style="background:#10b981"></i>Letztes Log-Gewicht</span>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="between"><label class="tiny" style="font-weight:700">STARTGEWICHT</label><b id="sStartLbl">73,0 kg</b></div>
+        <input type="range" id="sStart" min="68" max="80" step="0.5" value="73">
+
+        <div class="between"><label class="tiny" style="font-weight:700">PEAK-GEWICHT BULK</label><b id="sPeakLbl">83,5 kg</b></div>
+        <input type="range" id="sPeak" min="80" max="90" step="0.5" value="83.5">
+
+        <div class="between"><label class="tiny" style="font-weight:700">CUT-DAUER</label><b id="sCutWLbl">10 Wochen</b></div>
+        <input type="range" id="sCutW" min="6" max="14" step="1" value="10">
+
+        <div class="between"><label class="tiny" style="font-weight:700">CUT-TEMPO</label><b id="sCutRLbl">0,55 kg/Wo.</b></div>
+        <input type="range" id="sCutR" min="0.3" max="0.8" step="0.05" value="0.55">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm" id="simReset">Sweet-Spot laden</button>
+        <button class="btn sm primary" id="simSave">Werte speichern</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">Protein- & Makro-Anker</span>
+      </div>
+      <div class="grid2" id="macroBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">Dein 5-Tage-Split (Sa gesperrt)</span>
+        <span class="pill warn">Sa = Rest</span>
+      </div>
+      <div id="splitOverview"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: GUIDE -->
+  <section class="view" id="v-guide">
+    <div class="card" style="padding:10px 12px">
+      <input class="inp" type="search" id="guideSearch" placeholder="Guide durchsuchen (z.B. BHA, TM6, Kreatin, Handstand…)">
+    </div>
+    <div class="chips" id="guideChips"></div>
+    <div id="guideList"></div>
+  </section>
+
+  <!-- VIEW 5: SETTINGS & BACKUP -->
+  <section class="view" id="v-settings">
+    <div class="card">
+      <div class="card-h"><span class="card-t">Plan-Parameter</span></div>
+      <div class="field">
+        <label>Startdatum (Tag 1)</label>
+        <input class="inp" type="date" id="setStartDate">
+      </div>
+      <div class="field">
+        <label>Hardcore-Penalty aktiv ab (Default: 04.01. nach Soft-Launch)</label>
+        <input class="inp" type="date" id="setPenaltyStart">
+      </div>
+      <div class="field">
+        <label>Ziel-/Abflugdatum Türkei</label>
+        <input class="inp" type="date" id="setEndDate">
+      </div>
+      <div class="field">
+        <label>Tägliches Wasserziel Training (L) / Rest Day (L)</label>
+        <div class="grid2">
+          <input class="inp" type="number" step="0.5" id="setWaterTrain">
+          <input class="inp" type="number" step="0.5" id="setWaterRest">
+        </div>
+      </div>
+      <button class="btn primary full" id="saveSettingsBtn">Einstellungen speichern</button>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">Wochensplit anpassen</span>
+        <span class="tiny">Samstag standardmäßig gesperrt</span>
+      </div>
+      <div id="splitEditor"></div>
+      <button class="btn primary full" style="margin-top:8px" id="saveSplitBtn">Split speichern</button>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <span class="card-t">Backup & Speicher (0 € lokal)</span>
+        <span class="pill" id="storageBadge">OK</span>
+      </div>
+      <p class="sub" style="margin:0 0 8px" id="backupInfo">Noch kein Backup exportiert.</p>
+      <div class="grid2" style="margin-bottom:8px">
+        <button class="btn primary" id="exportBtn">⬇ JSON laden</button>
+        <button class="btn" id="copyJsonBtn">📋 JSON kopieren</button>
+      </div>
+      <div class="field">
+        <label>Backup-Datei importieren (.json)</label>
+        <input class="inp" type="file" id="importFile" accept=".json,application/json">
+      </div>
+      <div class="field">
+        <label>Oder JSON-Text direkt einfügen</label>
+        <textarea id="importText" placeholder='{"version":1,...}'></textarea>
+      </div>
+      <button class="btn ok full" id="importTextBtn">JSON-Text importieren</button>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span class="card-t">Gefahrenzone</span></div>
+      <p class="sub" style="margin:0 0 10px">Löscht alle lokal gespeicherten Tage, Maße und Häkchen unwiderruflich. Vorher unbedingt JSON-Backup sichern!</p>
+      <button class="btn danger full" id="resetBtn">Alle Daten zurücksetzen</button>
+    </div>
+  </section>
+</div>
+
+<nav class="bnav" aria-label="Navigation">
+  <button class="nb on" data-tab="today"><span class="ico">⚡</span><span>Heute</span></button>
+  <button class="nb" data-tab="progress"><span class="ico">📊</span><span>Progress</span></button>
+  <button class="nb" data-tab="sim"><span class="ico">📈</span><span>Sim</span></button>
+  <button class="nb" data-tab="guide"><span class="ico">📘</span><span>Guide</span></button>
+  <button class="nb" data-tab="settings"><span class="ico">⚙️</span><span>Backup</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">Bestätigen</h3>
+    <p id="modalMsg"></p>
+    <div id="modalExtra"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:12px">
+      <button class="btn sm" id="modalCancel">Abbrechen</button>
+      <button class="btn sm danger" id="modalOk">Bestätigen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'glowup_2027_hq_v1';
+
+  /* ---------- DATE HELPERS (DST-SAFE LOCAL NOON) ---------- */
+  function parseD(s) {
+    const [y, m, d] = (s || '2027-01-01').split('-').map(Number);
+    return new Date(y, m - 1, d, 12, 0, 0);
+  }
+  function fmtISO(dt) {
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const d = String(dt.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+  function addDays(s, n) {
+    const dt = parseD(s);
+    dt.setDate(dt.getDate() + n);
+    return fmtISO(dt);
+  }
+  function diffDays(a, b) {
+    return Math.round((parseD(b) - parseD(a)) / 86400000);
+  }
+  function todayISO() { return fmtISO(new Date()); }
+  function fmtDE(s, withYear = false) {
+    const dt = parseD(s);
+    const d = String(dt.getDate()).padStart(2, '0');
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    return withYear ? `${d}.${m}.${dt.getFullYear()}` : `${d}.${m}.`;
+  }
+  const WD_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  const WD_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const MONTHS = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+  function numDE(n, dec = 1) {
+    return Number(n).toFixed(dec).replace('.', ',');
+  }
+
+  /* ---------- DEFAULT DATA ---------- */
+  const DEFAULT_SPLIT = {
+    1: { label: 'Upper Body', focus: 'V-Taper, Schrägbank, Lat, Seitheben, Face Pulls', cali: 'Handstand-Balance + L-Sit-Compression (12 Min.)', gym: true, locked: false },
+    2: { label: 'Lower Body', focus: 'Quad-/Glute-Fokus, RDL, Waden, Bauch', cali: 'Couch Stretch + Sprunggelenks-Mobility (10–12 Min.)', gym: true, locked: false },
+    3: { label: 'Active Recovery', focus: '10.000 Schritte / lockerer Lauf + Mobility', cali: 'Hüft-/BWS-Mobility (15 Min.)', gym: false, locked: false },
+    4: { label: 'Push', focus: 'Obere Brust, seitl. Schulter, Trizeps', cali: 'Handstand Kick-ups + L-Sit-Tucks (12 Min.)', gym: true, locked: false },
+    5: { label: 'Pull', focus: 'Lat, Breite, Reverse Pec Deck, Trap-3, Curls', cali: 'Scapula-Pulls / Explosive Pull-ups / Tuck FL (12 Min.)', gym: true, locked: false },
+    6: { label: 'Rest Day (Gesperrt)', focus: 'Trainingsfreier Samstag — 10.000 Schritte & Erholung', cali: 'Optional lockeres Dehnen / Haltungs-Fix', gym: false, locked: true },
+    0: { label: 'Legs', focus: 'Posterior Chain, Hip Thrust/RDL, Beuger, Bauch', cali: 'Couch Stretch + Sprunggelenks-Mobility (10–12 Min.)', gym: true, locked: false }
+  };
+
+  const QUESTS = [
+    { id: 'iron', title: 'Iron & Skill', xp: 25, desc: '' },
+    { id: 'fuel', title: 'Fuel Lock', xp: 20, desc: 'MacroFactor zu 100 % geloggt, Zielkalorien & Protein getroffen (Mensa zählt!).' },
+    { id: 'sleep', title: 'Sleep Protocol', xp: 20, desc: 'Im Bett bis 23:30 Uhr, Wecker 07:30 Uhr (±15 Min.), kein Koffein nach 14:00 Uhr.' },
+    { id: 'face', title: 'Face & Frame', xp: 15, desc: 'AM/PM-Skincare + 5 Min. Haltungs-Fix + Zähne (Seide & Zungenschaber) + Lippenbalsam.' },
+    { id: 'hydrate', title: 'Hydrate & Stack', xp: 10, desc: 'Mind. Ziel-Wassermenge getrunken + Kreatin (5 g) + Vitamin D3/K2.' },
+    { id: 'mind', title: 'Mind & Focus', xp: 10, desc: 'Mind. 2 h ablenkungsfreies Uni-Deep-Work + Handy ab 22:45 Uhr aus dem Bett.' }
+  ];
+
+  const RANKS = [
+    { name: 'NPC', min: 0, max: 2500 },
+    { name: 'Recruit', min: 2501, max: 7000 },
+    { name: 'Athlete', min: 7001, max: 13000 },
+    { name: 'Aesthetic', min: 13001, max: 20000 },
+    { name: 'S-Tier', min: 20001, max: 29300 }
+  ];
+
+  const SEASONS = [
+    { id: 's1', name: 'Season 1 — Foundation & System-Reset', start: '2027-01-01', end: '2027-03-31', target: '73 kg → 77,5–78,5 kg (inkl. Kreatin-Wasser)', boss: '70+ Tage geloggt, fixer 07:30-Anker, Skincare-Routine sitzt, Kleiderschrank aussortiert, Start-Fotos gesichert.' },
+    { id: 's2', name: 'Season 2 — Mass & Clear-Skin', start: '2027-04-01', end: '2027-07-11', target: '78 kg → 82–84 kg Peak', boss: 'Peak-Gewicht sauber erreicht, Haut-Check nach 12 Wo. erledigt, PZR gebucht, LSF 50 täglich etabliert.' },
+    { id: 's3', name: 'Season 3 — The Cut', start: '2027-07-12', end: '2027-09-20', target: '82–84 kg → 77–79 kg Zielform', boss: 'Cut durchgezogen, Kraftwerte gehalten, 10k Schritte/Tag, Whitening-Streifen & 2–3 Urlaubs-Basics fertig.' },
+    { id: 's4', name: 'Season 4 — Peak & Holiday Lock-In', start: '2027-09-21', end: '2027-10-01', target: 'Erhaltungskalorien — keine Crash-Diät!', boss: 'Letzter Haarschnitt 5–7 Tage vor Abflug, Körper-Trim, Nägel, Augenbrauen, Selbstbräuner getestet (falls gewünscht).' }
+  ];
+
+  const ONE_TIME_QUESTS = [
+    { id: 'p1', g: 'Pre-Launch (27.–31.12.)', t: 'MacroFactor laden & Lean-Bulk-Ziel setzen (73 kg, ~+0,28 kg/Wo.)' },
+    { id: 'p2', g: 'Pre-Launch (27.–31.12.)', t: 'Drogerie-Einkauf (Waschgel, Creme, LSF 50, 2 % BHA, Vaseline, Zungenschaber, Seide)' },
+    { id: 'p3', g: 'Pre-Launch (27.–31.12.)', t: 'Kreatin Monohydrat, Whey & Vitamin D3/K2 bestellen' },
+    { id: 'p4', g: 'Pre-Launch (27.–31.12.)', t: 'Kleiderschrank-Purge (1 Sack raus) + extra Kissenbezüge bereitlegen' },
+    { id: 'p5', g: 'Pre-Launch (27.–31.12.)', t: 'Wecker fest auf 07:30 Uhr stellen + 4 Start-Fotos & Maße (31.12.)' },
+    { id: 'q1', g: 'Season 1 (Jan–Mär)', t: '1. Friseur-Termin (Tom-Holland-Wellen gegen Geheimratsecken)' },
+    { id: 'q2', g: 'Season 1 (Jan–Mär)', t: 'Hautarzt-Termin sichern (falls starke Akne wahrscheinlich)' },
+    { id: 'q3', g: 'Season 1 (Jan–Mär)', t: 'Haarlinie 3-Monats-Vergleichsfoto Q1 (gleiches Licht)' },
+    { id: 'q4', g: 'Season 2 (Apr–Jul)', t: '12-Wochen-Haut-Check (ggf. Retinal/Retinol oder Hautarzt)' },
+    { id: 'q5', g: 'Season 2 (Apr–Jul)', t: 'Professionelle Zahnreinigung (PZR) durchführen lassen' },
+    { id: 'q6', g: 'Season 2 (Apr–Jul)', t: 'Haarlinie 3-Monats-Vergleichsfoto Q2' },
+    { id: 'q7', g: 'Season 3 (Jul–Sep)', t: 'Sanfte Whitening-Streifen (2–3 Wochen, Aug/Sep)' },
+    { id: 'q8', g: 'Season 3 (Jul–Sep)', t: 'Gezielt 2–3 perfekt sitzende Urlaubs-Basics kaufen (Badehose/Leinenhemd/Shirt)' },
+    { id: 'q9', g: 'Season 3 (Jul–Sep)', t: 'Haarlinie 3-Monats-Vergleichsfoto Q3' },
+    { id: 'q10', g: 'Season 4 (Peak)', t: 'Letzter Haarschnitt 5–7 Tage vor Abflug' },
+    { id: 'q11', g: 'Season 4 (Peak)', t: 'Optional Selbstbräuner-Drops 10 Tage vorher testen' },
+    { id: 'q12', g: 'Season 4 (Peak)', t: 'Finale Vorbereitung: Körper-Trim, Nägel, Augenbrauen-Finish, null neue Skincare!' }
+  ];
+
+  const TIMER_STEPS = [
+    { name: '1. Chin Tucks', dur: 60, tip: 'Kinn horizontal nach hinten schieben (2×12 Wdh., 2 Sek. halten) — gegen vorgestreckten Kopf & Nacken-Hyperlordose.' },
+    { name: '2. Wall Slides', dur: 60, tip: 'Rücken & Hinterkopf an die Wand, Arme langsam hoch/runter gleiten lassen — zentriert Schultern & oberen Rücken.' },
+    { name: '3. Brustdehnung (Türrahmen)', dur: 60, tip: 'Unterarme in den Türrahmen, leicht nach vorne lehnen, tief ausatmen — öffnet verkürzte Brust.' },
+    { name: '4. Glute Bridges + Beckenkippen', dur: 60, tip: 'Becken bewusst aufrichten (kein Hohlkreuz!), Po oben 2 Sek. fest anspannen (2×12 Wdh.).' },
+    { name: '5. Couch Stretch (30s / Seite)', dur: 60, tip: 'Hinterer Fuß erhöht, Hüfte nach vorne schieben — löst verkürzte Hüftbeuger vom Uni-Sitzen.' }
+  ];
+
+  const GUIDE_ITEMS = [
+    { cat: 'Seasons', title: 'Zeitplan & die 4 Seasons (273 Tage)', body: `
+      <p><strong>01.01.2027 (Abend) bis 03.01.2027:</strong> Soft-Launch ohne Penalty. Setup, Schlaf-Reset, Drogerie, MacroFactor. <strong>Erstes echtes Gym-Training: Montag, 04.01.2027.</strong></p>
+      <table class="kv-table"><tr><th>Season</th><th>Zeitraum</th><th>Gewichtsziel</th></tr>
+      <tr><td>S1 Foundation</td><td>01.01.–31.03. (T1–90)</td><td>73 → 77,5–78,5 kg</td></tr>
+      <tr><td>S2 Mass &amp; Skin</td><td>01.04.–11.07. (T91–192)</td><td>→ 82–84 kg Peak</td></tr>
+      <tr><td>S3 The Cut</td><td>12.07.–20.09. (T193–263)</td><td>→ 77–79 kg Zielform</td></tr>
+      <tr><td>S4 Peak</td><td>21.09.–01.10. (T264–273)</td><td>Erhaltung, volle Muskeln</td></tr></table>
+      <p><strong>Warum nicht 85–90 kg?</strong> +12–17 kg in 27,5 Wochen wären 0,44–0,62 kg/Woche (Dirty Bulk). Für sichtbare Bauchmuskeln im Oktober ohne Crash-Diät ist <strong>82–84 kg Peak</strong> → 10-Wochen-Cut → <strong>77–79 kg</strong> der Sweet Spot.</p>` },
+    { cat: 'Schlaf & XP-Regeln', title: 'Hardcore-XP-System, Strafen & Ränge', body: `
+      <ul>
+        <li><strong>Daily Max:</strong> 100 XP (Iron &amp; Skill 25 · Fuel Lock 20 · Sleep 20 · Face &amp; Frame 15 · Hydrate &amp; Stack 10 · Mind &amp; Focus 10).</li>
+        <li><strong>Season-Boss-Bonus:</strong> 4× 500 XP = <strong>2.000 XP</strong> → Gesamtmaximum <strong>29.300 XP</strong>.</li>
+        <li><strong>Hardcore-Penalty:</strong> Jeder abgeschlossene Tag ab Penalty-Start unter <strong>70 XP</strong> bricht den Streak und zieht <strong>−50 XP</strong> ab.</li>
+        <li><strong>Einzige Ausnahme (Pause-Schild):</strong> Echte Krankheit (Fieber/Infekt) oder akute Verletzung → Schild aktivieren, Streak friert ein, kein Abzug.</li>
+        <li><strong>Sonntags-Boss-Check (10 Min.):</strong> Wochenschnitt auf der Waage prüfen, XP-Stand checken, monatlich 4 Fotos bei gleichem Licht (Front, Seite, Rücken, Gesicht).</li>
+      </ul>
+      <table class="kv-table"><tr><th>Rang</th><th>XP-Bereich</th></tr>
+      <tr><td>NPC</td><td>0 – 2.500</td></tr><tr><td>Recruit</td><td>2.501 – 7.000</td></tr>
+      <tr><td>Athlete</td><td>7.001 – 13.000</td></tr><tr><td>Aesthetic</td><td>13.001 – 20.000</td></tr>
+      <tr><td><strong>S-Tier</strong></td><td><strong>20.001 – 29.300</strong> (&gt;70 % Perfektion)</td></tr></table>` },
+    { cat: 'Training & Haltung', title: '5-Tage-Split (Samstag gesperrt!) & Calisthenics', body: `
+      <ul>
+        <li><strong>Standard-Verteilung:</strong> Mo Upper · Di Lower · Mi Active Recovery (10k Schritte/Mobility) · Do Push · Fr Pull · <strong>Sa Rest Day (gesperrt)</strong> · So Legs. *(Du nutzt deinen eigenen Plan — trage einfach die Einheit ab.)*</li>
+        <li><strong>Calisthenics-Warmup (12–15 Min. VOR den Gewichten, nicht ans Muskelversagen!):</strong></li>
+        <li><em>Upper/Push:</em> Handstand-Balance (Wall-to-Free Kick-ups, 3–4 Min.) + L-Sit-Compression/Tuck-Holds.</li>
+        <li><em>Pull:</em> Scapula-Pulls / Active Hang + explosive Pull-ups, Muscle-Up-Übergänge oder Tuck Front Lever Holds.</li>
+        <li><em>Lower/Legs:</em> Couch Stretch + Sprunggelenks-Mobility.</li>
+        <li><strong>Zug-zu-Druck-Regel:</strong> Mindestens <strong>2 Zug-Sätze auf 1 Druck-Satz</strong> für den oberen Rücken (Face Pulls, Rear Delts, Trap-3 Raises).</li>
+      </ul>` },
+    { cat: 'Training & Haltung', title: 'Täglicher 5-Minuten-Haltungs-Fix', body: `
+      <ul>
+        <li><strong>Chin Tucks (2×12, 2 Sek. halten):</strong> Gegen vorgestreckten Kopf &amp; Hyperlordose im Nacken. Ziel: Kopf in Verlängerung zum Rücken.</li>
+        <li><strong>Wall Slides + Brustdehnung im Türrahmen:</strong> Gegen vorgeschobene Schultern, Rundrücken &amp; innenrotierte Arm-/Handhaltung.</li>
+        <li><strong>Glute Bridges mit Beckenkippen (2×12):</strong> Gegen Hohlkreuz &amp; vorgekipptes Becken.</li>
+        <li><strong>Couch Stretch:</strong> Löst verkürzte Hüftbeuger durch langes Uni-Sitzen.</li>
+      </ul>
+      <p>Nutze direkt den interaktiven <strong>5-Minuten-Timer</strong> im Tab „Heute“.</p>` },
+    { cat: 'Ernährung & Küche', title: 'MacroFactor, Makros & Mensa-Regel', body: `
+      <ul>
+        <li><strong>Start-Ziel ab 01.01.:</strong> ca. <strong>3.000–3.200 kcal</strong> (MacroFactor passt ab Woche 2–3 automatisch nach deinem Gewichtstrend an).</li>
+        <li><strong>Bulk-Makros:</strong> Protein <strong>1,8–2,0 g/kg</strong> (~140–155 g) · Fett <strong>0,8 g/kg</strong> (~60–70 g) · Rest Kohlenhydrate.</li>
+        <li><strong>Cut-Makros (ab 12.07.):</strong> Protein hoch auf <strong>2,0–2,2 g/kg</strong>, Tempo −0,5 bis −0,6 kg/Woche.</li>
+        <li><strong>Mensa-Regel:</strong> Immer zuerst die größte unverarbeitete Proteinquelle (Fleisch, Fisch, Hülsenfrüchte, Quark) + Reis/Kartoffeln/Nudeln. Panierte Teile &amp; schwere Sahnesoßen meiden.</li>
+        <li><strong>Alkohol:</strong> 0 % — größter stiller Vorteil für Schlaf, Haut &amp; Muskelaufbau.</li>
+      </ul>` },
+    { cat: 'Ernährung & Küche', title: 'No-Pan-Küche (TM6 & Airfryer, ohne Datteln)', body: `
+      <ul>
+        <li><strong>Bulk-Shake (TM6, 3 Min., ~750–900 kcal):</strong> Haferflocken (fein mahlen) + Whey + 1 reife Banane + gefrorene Mango/Beeren + Milch + 1–2 EL Erdnussbutter (im tiefen Bulk optional Maltodextrin statt noch mehr Fett). <em>Keine Datteln!</em></li>
+        <li><strong>Airfryer-Workhorse:</strong> Hähnchenstreifen oder Lachs + gewürzte Kartoffelspalten — 18–20 Min. parallel ohne Aufpassen.</li>
+        <li><strong>TM6 One-Pot Pasta:</strong> High-Protein-Pasta mit Hähnchen oder Linsen und Frischkäse-Tomatensoße.</li>
+        <li><strong>Pre-/Post-Workout (TM6):</strong> Milchreis / Reispudding mit Whey &amp; Obst.</li>
+      </ul>` },
+    { cat: 'Ernährung & Küche', title: 'Supplements, Wasser & Koffein (Low Budget)', body: `
+      <ul>
+        <li><strong>High-ROI Basis-Stack (kein Influencer-Schrott):</strong></li>
+        <li>1. <strong>Kreatin Monohydrat:</strong> 5 g jeden Tag (Wasser oder Shake).</li>
+        <li>2. <strong>Whey Protein:</strong> Nur zur Makro-Deckung / für TM6-Shakes.</li>
+        <li>3. <strong>Vitamin D3 + K2:</strong> Gerade Winter/Frühling sinnvoll (ideal mit Blutwert-Check beim Hausarzt).</li>
+        <li><em>Optional:</em> Omega-3 (bei wenig fettem Fisch) &amp; Magnesium Bisglycinat vorm Schlafen.</li>
+        <li><strong>Wasser:</strong> Mind. <strong>3,0–3,5 L/Tag</strong> (+500 ml je Training). Große Karaffe/1,5-L-Flasche direkt morgens an den Schreibtisch.</li>
+        <li><strong>Energy Drinks:</strong> Max. 1 alle zwei Tage, <strong>harter Koffein-Stopp ab 14:00 Uhr!</strong></li>
+      </ul>` },
+    { cat: 'Haut & Haare', title: 'Skincare-Protokoll (viele Pickel / Akne)', body: `
+      <ul>
+        <li><strong>Morgens (60 Sek.):</strong> Mildes, parfümfreies Waschgel → leichte, nicht-komedogene Feuchtigkeitspflege → <strong>mattes LSF-50-Sonnenfluid</strong> (schützt vor dunklen Pickelmalen &amp; Hautalterung).</li>
+        <li><strong>Abends (90 Sek.):</strong> Mildes Waschgel → <strong>Wirkstoff-Rotation:</strong> 3×/Woche (z.B. Mo/Mi/Fr) <strong>2 % Salicylsäure (BHA)</strong> für freie Poren; die anderen 4 Abende nur Feuchtigkeit/Barriereschutz!</li>
+        <li><strong>Einzelpickel:</strong> Pimple Patch über Nacht oder rezeptfreies Benzoylperoxid punktuell (<em>Achtung: bleicht Kissen/Handtücher!</em>).</li>
+        <li><strong>Ab Monat 2–3 (wenn Haut ruhig):</strong> Langsam mildes Retinal/Retinol ergänzen.</li>
+        <li><strong>Zero-Cost-Hacks:</strong> Kissenbezug 2×/Woche wechseln (Mi/So), Handy-Display täglich abwischen, Hände aus dem Gesicht, direkt nach dem Training duschen.</li>
+        <li><strong>Hautarzt-Regel:</strong> Wenn nach 8–12 Wochen Konsequenz noch viele/tiefe Pickel bleiben → Termin beim Hautarzt (am besten schon im Januar buchen!).</li>
+        <li><strong>Peak-Schutz:</strong> In den letzten 14 Tagen vor Abflug <strong>keinen einzigen neuen Wirkstoff</strong> starten.</li>
+      </ul>` },
+    { cat: 'Haut & Haare', title: 'Haare (Tom-Holland-Wellen & Geheimratsecken)', body: `
+      <ul>
+        <li><strong>Schnitt:</strong> Lockere, texturierte Wellen vorne leicht über Stirn/Schläfen — kaschiert leichte Geheimratsecken natürlich. Seiten &amp; Nacken sauber, Ohren frei. <strong>Vermeide</strong> Slick-Back/nach hinten gegelt oder stark ausgedünntes Deckhaar.</li>
+        <li><strong>Waschen:</strong> Nicht täglich Shampoo! <strong>2–3×/Woche</strong> mildes Shampoo (z.B. Di/Fr/So); an anderen Tagen nur Wasser + ggf. leichter Conditioner.</li>
+        <li><strong>Styling:</strong> Ins handtuchtrockene Haar ein Hauch <strong>Sea-Salt-Spray oder leichte Textur-/Curl-Cream</strong> kneten, lufttrocknen lassen.</li>
+        <li><strong>Tracking:</strong> Alle 3 Monate ein scharfes Foto der Haarlinie bei gleichem Licht. Solange stabil: entspannt bleiben; bei Rückgang dermatologisch abklären statt Geld in Coffein-Wundershampoos zu stecken.</li>
+        <li><strong>Friseur-Rhythmus:</strong> Alle 6–8 Wochen; <strong>letzter Schnitt 5–7 Tage vor Abflug</strong>.</li>
+      </ul>` },
+    { cat: 'Details & Style', title: 'Augenbrauen, Lippen, Zähne, Teint & Style', body: `
+      <ul>
+        <li><strong>Augenbrauen:</strong> Nicht dünn zupfen! Nur die Mitte zwischen den Brauen sauber halten + einzelne klare Ausreißer unterhalb der Linie.</li>
+        <li><strong>Lippen:</strong> Keine duftenden Wachsstifte. Tagsüber simpler Balsam (Sommer mit LSF), <strong>abends dünn reine Vaseline / parfümfreie Wundsalbe</strong> auf leicht feuchte Lippen.</li>
+        <li><strong>Zähne:</strong> 1× <strong>Professionelle Zahnreinigung (PZR)</strong> im Frühjahr/Sommer (Kassenzuschuss prüfen!). Elektrische Zahnbürste, morgens Zungenschaber, abends Zahnseide. Finger weg von Aktivkohle/Schleifpasten — lieber Aug/Sep sanfte Whitening-Streifen (2–3 Wo.).</li>
+        <li><strong>Körper &amp; Teint:</strong> Aktuelles Trimmen beibehalten, Beine &amp; Unterarme natürlich lassen. Sommersprossen sind ein Pluspunkt → LSF 50 schützt! Karotinoidreiches Gemüse (Karotten/Spinat) oder optional 10 Tage vor Abflug vorsichtig Selbstbräuner-Drops testen.</li>
+        <li><strong>Style &amp; Budget:</strong> Januar = <strong>0 € kaufen</strong>, stattdessen <em>The Purge</em> (alles Schlabbrige/Zerschlissene/große Prints raus). Minimalistisch-sportlich (Schwarz, Weiß, Grau, Navy, Beige). Erst Ende Aug/Sep 2–3 perfekt sitzende Urlaubs-Basics holen.</li>
+      </ul>` },
+    { cat: 'Schlaf & XP-Regeln', title: 'Schlaf & Nervensystem (HRV Ø 118 optimal nutzen)', body: `
+      <ul>
+        <li><strong>Warum wichtig:</strong> Mit Ø HRV 118 regenerierst du überdurchschnittlich stark — unregelmäßiges Aufstehen &amp; Schlaf nach 00:30 verschenken trotzdem 20–30 % Ergebnis (Muskeln, Haut, Hungerkontrolle im Cut, Lernen).</li>
+        <li><strong>Fixe Weckzeit:</strong> <strong>07:30 Uhr (±15 Min.) — auch am Wochenende.</strong></li>
+        <li><strong>Morgen-Anker:</strong> In den ersten 30 Min. 10 Min. echtes Tageslicht + 500 ml Wasser.</li>
+        <li><strong>Abend-Sperre:</strong> Koffein-Stopp 14:00 Uhr · Training möglichst vor 20:00 beenden · Handy um <strong>22:45 Uhr</strong> außerhalb der Armreichweite laden · <strong>23:30 Uhr Licht aus</strong>.</li>
+      </ul>` }
+  ];
+
+  /* ---------- DEFAULT STATE ---------- */
+  function freshState() {
+    return {
+      version: 1,
+      settings: {
+        startDate: '2027-01-01',
+        penaltyStart: '2027-01-04',
+        endDate: '2027-10-01',
+        waterTrain: 3.5,
+        waterRest: 3.0,
+        lastBackup: null
+      },
+      sim: { startW: 73, peakW: 83.5, cutW: 10, cutR: 0.55 },
+      split: JSON.parse(JSON.stringify(DEFAULT_SPLIT)),
+      days: {},      // 'YYYY-MM-DD': { q:{iron:true,...}, shield:false, weight:'', steps:'', kcal:'', protein:'', hrv:'', bed:'', water:0, energy:false, note:'' }
+      boss: {},      // s1..s4: bool
+      otq: {},       // p1..q12: bool
+      meas: []       // [{date,chest,shoulders,waist,arm,thigh}]
+    };
+  }
+
+  let state = loadState();
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return freshState();
+      const parsed = JSON.parse(raw);
+      const base = freshState();
+      return {
+        ...base,
+        ...parsed,
+        settings: { ...base.settings, ...(parsed.settings || {}) },
+        sim: { ...base.sim, ...(parsed.sim || {}) },
+        split: { ...base.split, ...(parsed.split || {}) },
+        days: parsed.days || {},
+        boss: parsed.boss || {},
+        otq: parsed.otq || {},
+        meas: Array.isArray(parsed.meas) ? parsed.meas : []
+      };
+    } catch { return freshState(); }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch { toast('Speicher voll oder blockiert — Backup sichern!'); }
+  }
+  function getDay(ds) {
+    if (!state.days[ds]) return { q: {}, shield: false, weight: '', steps: '', kcal: '', protein: '', hrv: '', bed: '', water: 0, energy: false, note: '' };
+    return state.days[ds];
+  }
+  function ensureDay(ds) {
+    if (!state.days[ds]) state.days[ds] = getDay(ds);
+    return state.days[ds];
+  }
+
+  /* ---------- SCORING & SCHEDULE ---------- */
+  function isSoftLaunch(ds) {
+    return ds >= '2027-01-01' && ds <= '2027-01-03' && state.settings.penaltyStart >= '2027-01-04';
+  }
+  function dayPlan(ds) {
+    if (ds === '2027-01-01') return { label: 'Soft-Launch Abend', focus: 'Setup, erster Abend-Check, 07:30-Wecker stellen (Gym startet Mo 04.01.)', cali: '5 Min. Haltungs-Fix testen', gym: false, locked: false, soft: true };
+    if (ds === '2027-01-02') return { label: 'Rest Day (Gesperrt)', focus: 'Samstag trainingsfrei — Soft-Launch: 10.000 Schritte & Einkauf/Prep', cali: 'Lockeres Dehnen / Haltungs-Fix', gym: false, locked: true, soft: true };
+    if (ds === '2027-01-03') return { label: 'Soft-Launch Prep', focus: 'Morgen Gym-Start! Meal-Prep TM6/Airfryer, Tasche packen, früh schlafen', cali: '10 Min. Mobility + 5 Min. Haltung', gym: false, locked: false, soft: true };
+    const wd = parseD(ds).getDay();
+    return { ...(state.split[wd] || DEFAULT_SPLIT[wd]), soft: false };
+  }
+  function dayXP(ds) {
+    const d = state.days[ds];
+    if (!d || !d.q) return 0;
+    return QUESTS.reduce((sum, q) => sum + (d.q[q.id] ? q.xp : 0), 0);
+  }
+  function computeStats() {
+    const start = state.settings.startDate;
+    const end = state.settings.endDate;
+    const penStart = state.settings.penaltyStart;
+    const lastTrackedDay = addDays(end, -1);
+    const today = todayISO();
+
+    let earned = 0;
+    Object.keys(state.days).forEach(ds => {
+      if (ds >= start && ds <= end) earned += dayXP(ds);
+    });
+    const bossXP = SEASONS.reduce((s, x) => s + (state.boss[x.id] ? 500 : 0), 0);
+
+    // Penalties: strictly past days inside [penStart, min(today-1, lastTrackedDay)]
+    let penalties = 0;
+    let shields = 0;
+    const cap = today <= start ? null : (addDays(today, -1) < lastTrackedDay ? addDays(today, -1) : lastTrackedDay);
+    if (cap && cap >= penStart) {
+      let cur = penStart;
+      while (cur <= cap) {
+        const d = state.days[cur];
+        if (d && d.shield) shields++;
+        else if (dayXP(cur) < 70) penalties++;
+        cur = addDays(cur, 1);
+      }
+    }
+    // Count future/today shields too
+    let shieldsAll = 0;
+    Object.keys(state.days).forEach(ds => {
+      if (ds >= start && ds <= end && state.days[ds].shield) shieldsAll++;
+    });
+
+    const rawTotal = earned + bossXP - penalties * 50;
+    const total = Math.max(0, rawTotal);
+
+    // Streak walking backwards from min(today, lastTrackedDay)
+    let streak = 0;
+    const streakAnchor = today < lastTrackedDay ? today : lastTrackedDay;
+    if (streakAnchor >= start) {
+      let c = streakAnchor;
+      // If today is still in progress and <70 XP without shield, begin from yesterday
+      if (c === today && dayXP(c) < 70 && !(state.days[c] && state.days[c].shield)) {
+        c = addDays(c, -1);
+      }
+      while (c >= start) {
+        const d = state.days[c];
+        const xp = dayXP(c);
+        if (d && d.shield) { c = addDays(c, -1); continue; }
+        if (xp >= 70) { streak++; c = addDays(c, -1); continue; }
+        if (isSoftLaunch(c)) { c = addDays(c, -1); continue; }
+        break;
+      }
+    }
+
+    let rank = RANKS[0];
+    let next = RANKS[1];
+    for (let i = 0; i < RANKS.length; i++) {
+      if (total >= RANKS[i].min) { rank = RANKS[i]; next = RANKS[i + 1] || null; }
+    }
+    const pct = next ? Math.min(100, Math.max(0, ((total - rank.min) / (next.min - rank.min)) * 100)) : 100;
+
+    return { earned, bossXP, penalties, shields: shieldsAll, total, rawTotal, streak, rank, next, pct };
+  }
+
+  /* ---------- UI STATE ---------- */
+  let selectedDate = clampInitialDate();
+  function clampInitialDate() {
+    const t = todayISO();
+    if (t >= state.settings.startDate && t <= state.settings.endDate) return t;
+    return state.settings.startDate;
+  }
+  let guideCat = 'Alle';
+  let timerIdx = 0, timerSec = 60, timerRunning = false, timerIv = null;
+
+  const $ = id => document.getElementById(id);
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  let modalCb = null;
+  function openModal(title, msg, extraHtml, onOk, okLabel = 'Bestätigen') {
+    $('modalTitle').textContent = title;
+    $('modalMsg').textContent = msg;
+    $('modalExtra').innerHTML = extraHtml || '';
+    $('modalOk').textContent = okLabel;
+    modalCb = onOk;
+    $('modalBg').classList.add('open');
+  }
+  $('modalCancel').addEventListener('click', () => $('modalBg').classList.remove('open'));
+  $('modalOk').addEventListener('click', () => {
+    const cb = modalCb;
+    $('modalBg').classList.remove('open');
+    if (cb) cb();
+  });
+
+  /* ---------- NAVIGATION ---------- */
+  document.querySelectorAll('.nb').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.nb').forEach(b => b.classList.toggle('on', b === btn));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+      $('v-' + tab).classList.add('on');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (tab === 'progress') renderProgress();
+      if (tab === 'sim') renderSim();
+      if (tab === 'guide') renderGuide();
+      if (tab === 'settings') renderSettings();
+      if (tab === 'today') renderToday();
+    });
+  });
+
+  /* ---------- TOP PILL ---------- */
+  function renderTopPill() {
+    const t = todayISO();
+    const s = state.settings.startDate;
+    const e = state.settings.endDate;
+    if (t < s) {
+      $('countdownPill').textContent = `Start in ${diffDays(t, s)} T.`;
+      $('countdownPill').className = 'pill warn';
+    } else if (t <= e) {
+      $('countdownPill').textContent = `Noch ${diffDays(t, e)} T.`;
+      $('countdownPill').className = 'pill cyan';
+    } else {
+      $('countdownPill').textContent = 'Türkei-Zeit! 🏖';
+      $('countdownPill').className = 'pill ok';
+    }
+  }
+
+  /* ---------- VIEW 1: TODAY ---------- */
+  function renderToday() {
+    renderTopPill();
+    const st = computeStats();
+    const totalGoalDays = Math.max(1, diffDays(state.settings.startDate, state.settings.endDate));
+
+    $('heroCard').innerHTML = `
+      <div class="between" style="align-items:flex-start;margin-bottom:8px">
+        <div>
+          <div class="tiny" style="font-weight:700;text-transform:uppercase;letter-spacing:.1em">Aktueller Rang</div>
+          <h2 class="rank-title">${esc(st.rank.name)}</h2>
+        </div>
+        <div style="text-align:right">
+          <div class="xp-big">${st.total.toLocaleString('de-DE')} XP</div>
+          <div class="tiny">${st.next ? `${(st.next.min - st.total).toLocaleString('de-DE')} XP bis ${esc(st.next.name)}` : 'Maximaler Rang erreicht!'}</div>
+        </div>
+      </div>
+      <div class="bar" style="margin-bottom:10px"><i style="width:${st.pct.toFixed(1)}%"></i></div>
+      <div class="grid4">
+        <div class="kpi" style="padding:7px 8px"><div class="val" style="font-size:15px">🔥 ${st.streak}</div><div class="lbl">Streak</div></div>
+        <div class="kpi" style="padding:7px 8px"><div class="val" style="font-size:15px;color:var(--cyan2)">${st.bossXP}</div><div class="lbl">Boss XP</div></div>
+        <div class="kpi" style="padding:7px 8px"><div class="val" style="font-size:15px;color:${st.penalties?'var(--bad)':'var(--ok)'}">${st.penalties ? '−' + (st.penalties * 50) : '0'}</div><div class="lbl">Penalty</div></div>
+        <div class="kpi" style="padding:7px 8px"><div class="val" style="font-size:15px;color:var(--purple)">${st.shields}</div><div class="lbl">Schilde</div></div>
+      </div>`;
+
+    // Backup reminder if >30 days or never with >=7 logged days
+    const logCount = Object.keys(state.days).length;
+    const lastB = state.settings.lastBackup;
+    const needB = (lastB && diffDays(lastB, todayISO()) >= 30) || (!lastB && logCount >= 7);
+    $('backupAlert').innerHTML = needB ? `<div class="banner warn">💾 <strong>Backup-Erinnerung:</strong> ${lastB ? `Letztes Backup vor ${diffDays(lastB, todayISO())} Tagen.` : 'Noch kein JSON-Backup erstellt.'} Geh kurz in <strong>Backup</strong> und sichere deine Datei.</div>` : '';
+
+    // Date bar
+    $('datePicker').value = selectedDate;
+    const dt = parseD(selectedDate);
+    const wdName = WD_LONG[dt.getDay()];
+    const dayNum = diffDays(state.settings.startDate, selectedDate) + 1;
+    let tagTxt = '';
+    if (selectedDate < state.settings.startDate) tagTxt = `Pre-Launch (${Math.abs(dayNum - 1)} T. bis Start)`;
+    else if (selectedDate === state.settings.endDate) tagTxt = '🎉 ABFLUG / ZIELTAG!';
+    else if (dayNum >= 1 && dayNum <= totalGoalDays) tagTxt = `Tag ${dayNum} / ${totalGoalDays}`;
+    else tagTxt = 'Nach Zieltag';
+    $('dateSub').textContent = `${wdName}, ${fmtDE(selectedDate, true)} · ${tagTxt}`;
+
+    // Shield button
+    const d = getDay(selectedDate);
+    const sBtn = $('shieldBtn');
+    sBtn.textContent = d.shield ? '🛡 Schild aktiv' : '🛡 Schild';
+    sBtn.className = 'btn sm' + (d.shield ? ' purple' : '');
+
+    // Banner
+    const plan = dayPlan(selectedDate);
+    let bHtml = '';
+    if (d.shield) bHtml = `<div class="banner" style="background:rgba(167,139,250,.14);border-color:rgba(167,139,250,.5);color:#ede9fe">🛡 <strong>Pause-Schild aktiv:</strong> Krankheit/Verletzung — Streak eingefroren, kein Abzug. Gute Besserung!</div>`;
+    else if (plan.soft) bHtml = `<div class="banner cyan">🚀 <strong>${esc(plan.label)}:</strong> ${esc(plan.focus)} <br><span style="opacity:.85">Keine Penalty während des Soft-Launch-Wochenendes (01.–03.01.).</span></div>`;
+    else if (selectedDate === '2027-01-04') bHtml = `<div class="banner ok">🔥 <strong>Tag 1 Gym-Start (Montag 04.01.):</strong> Ab heute gilt der Hardcore-Modus (&lt;70 XP = −50 XP). ${esc(plan.label)} — ${esc(plan.focus)}</div>`;
+    else if (plan.locked) bHtml = `<div class="banner warn">🔒 <strong>${esc(plan.label)}:</strong> ${esc(plan.focus)}</div>`;
+    else bHtml = `<div class="banner"><strong>${plan.gym ? '🏋️ ' : '🚶 '}${esc(plan.label)}:</strong> ${esc(plan.focus)}</div>`;
+    $('dayBanner').innerHTML = bHtml;
+
+    // XP Bar & Quests
+    const xp = dayXP(selectedDate);
+    const xpPill = $('dayXpPill');
+    xpPill.textContent = `${xp} / 100 XP`;
+    xpPill.className = 'pill ' + (xp === 100 ? 'cyan' : xp >= 70 ? 'ok' : (selectedDate < todayISO() && selectedDate >= state.settings.penaltyStart && !d.shield ? 'bad' : ''));
+    $('dayBar').style.width = xp + '%';
+    $('dayBarWrap').className = 'bar ' + (xp >= 100 ? '' : xp >= 70 ? 'ok' : (selectedDate < todayISO() && selectedDate >= state.settings.penaltyStart && !d.shield ? 'bad' : 'warn'));
+
+    const qList = $('questList');
+    qList.innerHTML = '';
+    QUESTS.forEach(q => {
+      let desc = q.desc;
+      if (q.id === 'iron') {
+        if (plan.soft) desc = `${plan.label}: ${plan.focus}`;
+        else if (plan.gym) desc = `Gym: ${plan.label} + Calisthenics-Warmup: ${plan.cali}`;
+        else desc = `Rest Day (${plan.locked ? 'Samstag gesperrt' : 'Active Recovery'}): 10.000 Schritte + ${plan.cali}`;
+      } else if (q.id === 'hydrate') {
+        const tgt = plan.gym ? state.settings.waterTrain : state.settings.waterRest;
+        desc = `Mind. ${numDE(tgt, 1)} L Wasser + Kreatin (5 g) + Vitamin D3/K2.`;
+      } else if (q.id === 'face') {
+        const wd = dt.getDay();
+        const isBha = (wd === 1 || wd === 3 || wd === 5);
+        desc = `AM: Waschgel, Creme, LSF 50 · PM: ${isBha ? '2 % BHA heute!' : 'Nur Pflege (kein BHA)'} · 5 Min. Haltung, Zähne & Vaseline.`;
+      }
+      const done = !!(d.q && d.q[q.id]);
+      const el = document.createElement('div');
+      el.className = 'quest' + (done ? ' done' : '');
+      el.innerHTML = `<div class="chk">${done ? '✓' : ''}</div><div class="qbody"><div class="qtitle"><span>${esc(q.title)}</span><span class="qtag">+${q.xp} XP</span></div><div class="qdesc">${esc(desc)}</div></div>`;
+      el.addEventListener('click', () => {
+        const dayObj = ensureDay(selectedDate);
+        dayObj.q = dayObj.q || {};
+        dayObj.q[q.id] = !dayObj.q[q.id];
+        saveState();
+        renderToday();
+        const newXp = dayXP(selectedDate);
+        if (dayObj.q[q.id] && newXp === 100) toast('🔥 100 XP! Perfekter Tag!');
+      });
+      qList.appendChild(el);
+    });
+
+    // Day-specific skincare/hair reminders
+    const wd = dt.getDay();
+    const rems = [];
+    if (wd === 1 || wd === 3 || wd === 5) rems.push('<span class="pill cyan">🧴 Abend: 2 % BHA</span>');
+    else rems.push('<span class="pill">🧴 Abend: Barrier-Pflege</span>');
+    if (wd === 2 || wd === 5 || wd === 0) rems.push('<span class="pill ok">🚿 Shampoo-Tag (2–3×/Wo.)</span>');
+    else rems.push('<span class="pill">🚿 Nur Wasser / Cond.</span>');
+    if (wd === 3 || wd === 0) rems.push('<span class="pill warn">🛏 Kissenbezug wechseln</span>');
+    if (wd === 0) rems.push('<span class="pill purple">👑 Sonntags-Boss-Check</span>');
+    $('dayReminders').innerHTML = rems.join('');
+
+    // Form inputs
+    $('logWeight').value = d.weight ?? '';
+    $('logSteps').value = d.steps ?? '';
+    $('logKcal').value = d.kcal ?? '';
+    $('logProtein').value = d.protein ?? '';
+    $('logHrv').value = d.hrv ?? '';
+    $('logBed').value = d.bed ?? '';
+    $('logNote').value = d.note ?? '';
+    const w = Number(d.water || 0);
+    const wTgt = plan.gym ? Number(state.settings.waterTrain) : Number(state.settings.waterRest);
+    $('waterVal').textContent = `${numDE(w, 1)} L / ${numDE(wTgt, 1)} L`;
+    $('energyVal').textContent = d.energy ? '1 Energy getrunken (Stopp 14:00!)' : 'Kein Energy heute';
+    $('energyToggle').className = 'btn sm' + (d.energy ? ' warn' : '');
+  }
+
+  // Date & quick controls
+  $('prevDay').addEventListener('click', () => { selectedDate = addDays(selectedDate, -1); renderToday(); });
+  $('nextDay').addEventListener('click', () => { selectedDate = addDays(selectedDate, 1); renderToday(); });
+  $('datePicker').addEventListener('change', e => { if (e.target.value) { selectedDate = e.target.value; renderToday(); } });
+  $('jumpToday').addEventListener('click', () => { selectedDate = todayISO(); renderToday(); });
+  $('jumpStart').addEventListener('click', () => { selectedDate = '2027-01-01'; renderToday(); });
+  $('jumpGym').addEventListener('click', () => { selectedDate = '2027-01-04'; renderToday(); });
+  $('shieldBtn').addEventListener('click', () => {
+    const d = ensureDay(selectedDate);
+    d.shield = !d.shield;
+    saveState();
+    renderToday();
+    toast(d.shield ? 'Pause-Schild aktiviert 🛡' : 'Pause-Schild entfernt');
+  });
+
+  // Daily log bindings
+  const logMap = { logWeight:'weight', logSteps:'steps', logKcal:'kcal', logProtein:'protein', logHrv:'hrv', logBed:'bed', logNote:'note' };
+  Object.entries(logMap).forEach(([id, field]) => {
+    $(id).addEventListener('input', e => {
+      const d = ensureDay(selectedDate);
+      d[field] = e.target.value;
+      saveState();
+    });
+  });
+  $('wPlus').addEventListener('click', () => {
+    const d = ensureDay(selectedDate);
+    d.water = Math.min(10, Math.round(((Number(d.water) || 0) + 0.5) * 10) / 10);
+    saveState(); renderToday();
+  });
+  $('wMinus').addEventListener('click', () => {
+    const d = ensureDay(selectedDate);
+    d.water = Math.max(0, Math.round(((Number(d.water) || 0) - 0.5) * 10) / 10);
+    saveState(); renderToday();
+  });
+  $('energyToggle').addEventListener('click', () => {
+    const d = ensureDay(selectedDate);
+    d.energy = !d.energy;
+    saveState(); renderToday();
+  });
+
+  /* ---------- 5-MIN POSTURE TIMER ---------- */
+  function beep(freq = 660, ms = 180) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = freq; o.type = 'sine';
+      g.gain.value = 0.08;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); setTimeout(() => { o.stop(); ctx.close(); }, ms);
+    } catch {}
+  }
+  function renderTimer() {
+    const s = TIMER_STEPS[timerIdx];
+    const mm = String(Math.floor(timerSec / 60)).padStart(2, '0');
+    const ss = String(timerSec % 60).padStart(2, '0');
+    $('timerClock').textContent = `${mm}:${ss}`;
+    $('timerEx').textContent = s.name;
+    $('timerTip').textContent = s.tip;
+    $('timerStart').textContent = timerRunning ? 'Pause' : 'Start';
+    $('timerBadge').textContent = timerRunning ? 'Läuft…' : (timerIdx === TIMER_STEPS.length - 1 && timerSec === 0 ? 'Fertig ✓' : 'Bereit');
+    $('timerDots').innerHTML = TIMER_STEPS.map((_, i) => `<span class="sdot ${i < timerIdx ? 'fin' : (i === timerIdx ? 'cur' : '')}"></span>`).join('');
+  }
+  function stopTimer() { clearInterval(timerIv); timerIv = null; timerRunning = false; }
+  $('timerStart').addEventListener('click', () => {
+    if (timerRunning) { stopTimer(); renderTimer(); return; }
+    if (timerSec <= 0) { timerIdx = 0; timerSec = TIMER_STEPS[0].dur; }
+    timerRunning = true; beep(520, 90); renderTimer();
+    timerIv = setInterval(() => {
+      timerSec--;
+      if (timerSec <= 0) {
+        if (timerIdx < TIMER_STEPS.length - 1) {
+          timerIdx++; timerSec = TIMER_STEPS[timerIdx].dur; beep(780, 180);
+        } else {
+          timerSec = 0; stopTimer(); beep(920, 350); toast('✅ 5-Min. Haltungs-Fix abgeschlossen!');
+        }
+      }
+      renderTimer();
+    }, 1000);
+  });
+  $('timerNext').addEventListener('click', () => {
+    if (timerIdx < TIMER_STEPS.length - 1) { timerIdx++; timerSec = TIMER_STEPS[timerIdx].dur; beep(640, 80); }
+    else { stopTimer(); timerSec = 0; toast('✅ Fertig!'); }
+    renderTimer();
+  });
+  $('timerReset').addEventListener('click', () => { stopTimer(); timerIdx = 0; timerSec = TIMER_STEPS[0].dur; renderTimer(); });
+
+  /* ---------- VIEW 2: PROGRESS ---------- */
+  function renderProgress() {
+    renderHeatmap();
+    renderSeasons();
+    renderWeightChart();
+    renderMeas();
+    renderOTQ();
+    if (!$('mDate').value) $('mDate').value = todayISO();
+  }
+
+  function renderHeatmap() {
+    const start = state.settings.startDate;
+    const end = state.settings.endDate;
+    const today = todayISO();
+    const startDt = parseD(start);
+    const startOffset = (startDt.getDay() + 6) % 7; // Mon=0..Sun=6
+    const total = Math.max(1, diffDays(start, end) + 1);
+
+    let grid = '';
+    for (let i = 0; i < startOffset; i++) grid += '<div class="hm-cell pad"></div>';
+    const monthMarks = {};
+    for (let i = 0; i < total; i++) {
+      const ds = addDays(start, i);
+      const dt = parseD(ds);
+      const col = Math.floor((startOffset + i) / 7);
+      if (dt.getDate() <= 7 && monthMarks[col] === undefined) monthMarks[col] = MONTHS[dt.getMonth()];
+      const d = state.days[ds];
+      const xp = dayXP(ds);
+      let cls = 'hm-cell';
+      if (d && d.shield) cls += ' sh';
+      else if (xp === 100) cls += ' l4';
+      else if (xp >= 70) cls += ' l3';
+      else if (xp >= 40) cls += ' l2';
+      else if (xp > 0) cls += ' l1';
+      else if (ds < today && ds >= state.settings.penaltyStart && ds < end) cls += ' pen';
+      if (isSoftLaunch(ds) && xp === 0) cls += ' soft';
+      if (ds === selectedDate) cls += ' sel';
+      grid += `<button class="${cls}" data-ds="${ds}" aria-label="${ds}: ${xp} XP"></button>`;
+    }
+    const cols = Math.ceil((startOffset + total) / 7);
+    let mHtml = '';
+    for (let c = 0; c < cols; c++) mHtml += `<span>${monthMarks[c] || ''}</span>`;
+    $('hmMonths').innerHTML = mHtml;
+    $('hmGrid').innerHTML = grid;
+    $('hmGrid').querySelectorAll('button[data-ds]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ds = btn.dataset.ds;
+        const d = state.days[ds];
+        const xp = dayXP(ds);
+        const info = d && d.shield ? 'Pause-Schild' : (xp > 0 ? `${xp} XP` : (ds < today && ds >= state.settings.penaltyStart && ds < end ? '0 XP (−50 Penalty)' : 'Offen'));
+        $('hmTip').innerHTML = `<strong>${WD_SHORT[parseD(ds).getDay()]}, ${fmtDE(ds, true)}:</strong> ${info} &nbsp; <button class="btn sm cyan" id="hmJump">Öffnen ▸</button>`;
+        $('hmJump').addEventListener('click', () => {
+          selectedDate = ds;
+          document.querySelector('.nb[data-tab="today"]').click();
+        });
+      });
+    });
+  }
+
+  function renderSeasons() {
+    const bossDone = SEASONS.filter(s => state.boss[s.id]).length;
+    $('bossXpPill').textContent = `${(bossDone * 500).toLocaleString('de-DE')} / 2.000 XP`;
+    $('seasonList').innerHTML = SEASONS.map(s => {
+      const done = !!state.boss[s.id];
+      const total = Math.max(1, diffDays(s.start, s.end) + 1);
+      const t = todayISO();
+      const elapsed = t < s.start ? 0 : (t > s.end ? total : diffDays(s.start, t) + 1);
+      const pct = Math.round((elapsed / total) * 100);
+      return `<div style="padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--card2);margin-bottom:8px">
+        <div class="between" style="margin-bottom:4px"><strong style="font-size:13px">${esc(s.name)}</strong><span class="tiny">${fmtDE(s.start)}–${fmtDE(s.end, true)}</span></div>
+        <div class="tiny" style="margin-bottom:6px">${esc(s.target)}</div>
+        <div class="bar" style="margin-bottom:8px"><i style="width:${pct}%"></i></div>
+        <div class="mcheck ${done ? 'done' : ''}" data-boss="${s.id}" style="margin:0;padding:8px">
+          <div class="mchk">${done ? '✓' : ''}</div>
+          <div class="mtext" style="font-size:12px"><strong>Boss-Check (+500 XP):</strong> ${esc(s.boss)}</div>
+        </div>
+      </div>`;
+    }).join('');
+    $('seasonList').querySelectorAll('[data-boss]').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.boss;
+        state.boss[id] = !state.boss[id];
+        saveState();
+        renderSeasons();
+        if (state.boss[id]) toast('👑 Boss-Check abgeschlossen! +500 XP');
+      });
+    });
+  }
+
+  function simCurve(startW, peakW, cutW, cutR) {
+    const totalW = Math.max(12, Math.round(diffDays(state.settings.startDate, state.settings.endDate) / 7));
+    const bulkW = Math.max(4, totalW - 1 - cutW);
+    const ramp = 1.8;
+    const gewebePlus = peakW - startW - ramp;
+    const bulkRate = gewebePlus / bulkW;
+    const pts = [];
+    for (let w = 0; w <= totalW; w++) {
+      let kg;
+      if (w === 0) kg = startW;
+      else if (w <= bulkW) kg = startW + Math.min(w / 3, 1) * ramp + bulkRate * w;
+      else if (w <= totalW - 1) {
+        const peakAtEnd = startW + Math.min(bulkW / 3, 1) * ramp + bulkRate * bulkW;
+        kg = peakAtEnd - (w - bulkW) * cutR;
+      } else {
+        const peakAtEnd = startW + Math.min(bulkW / 3, 1) * ramp + bulkRate * bulkW;
+        kg = peakAtEnd - (totalW - 1 - bulkW) * cutR;
+      }
+      pts.push({ w, kg, ds: addDays(state.settings.startDate, w * 7) });
+    }
+    return { pts, totalW, bulkW, bulkRate, cutStart: addDays(state.settings.startDate, bulkW * 7), endKg: pts[pts.length - 1].kg };
+  }
+
+  function renderWeightChart() {
+    const entries = Object.keys(state.days)
+      .filter(ds => state.days[ds].weight !== '' && !isNaN(Number(state.days[ds].weight)))
+      .sort()
+      .map(ds => ({ ds, kg: Number(state.days[ds].weight) }));
+
+    if (entries.length) {
+      const latest = entries[entries.length - 1];
+      const delta = latest.kg - state.sim.startW;
+      $('weightStatPill').textContent = `${numDE(latest.kg)} kg (${delta >= 0 ? '+' : ''}${numDE(delta)})`;
+    } else {
+      $('weightStatPill').textContent = 'Noch kein Log';
+    }
+
+    const sim = simCurve(state.sim.startW, state.sim.peakW, state.sim.cutW, state.sim.cutR);
+    const allKg = [...sim.pts.map(p => p.kg), ...entries.map(e => e.kg)];
+    const minY = Math.floor(Math.min(...allKg) - 1.5);
+    const maxY = Math.ceil(Math.max(...allKg) + 1.5);
+    const W = 360, H = 185, PL = 34, PR = 12, PT = 14, PB = 26;
+    const totalD = Math.max(1, diffDays(state.settings.startDate, state.settings.endDate));
+    const sx = ds => PL + (Math.max(0, Math.min(totalD, diffDays(state.settings.startDate, ds))) / totalD) * (W - PL - PR);
+    const sy = kg => PT + ((maxY - kg) / Math.max(1, maxY - minY)) * (H - PT - PB);
+
+    let grid = '';
+    for (let y = minY; y <= maxY; y += Math.max(2, Math.round((maxY - minY) / 4))) {
+      grid += `<line x1="${PL}" y1="${sy(y)}" x2="${W-PR}" y2="${sy(y)}" stroke="#1e2f4b" stroke-width="0.7"/>`;
+      grid += `<text x="${PL-5}" y="${sy(y)+3}" text-anchor="end" fill="#64748b" font-size="9">${y}</text>`;
+    }
+    const targetPath = sim.pts.map((p, i) => `${i?'L':'M'}${sx(p.ds).toFixed(1)},${sy(p.kg).toFixed(1)}`).join(' ');
+    let dataSvg = '';
+    if (entries.length) {
+      const avgPts = entries.map((e, i) => {
+        const sl = entries.slice(Math.max(0, i - 6), i + 1);
+        const avg = sl.reduce((a, b) => a + b.kg, 0) / sl.length;
+        return { ds: e.ds, kg: avg };
+      });
+      const avgPath = avgPts.map((p, i) => `${i?'L':'M'}${sx(p.ds).toFixed(1)},${sy(p.kg).toFixed(1)}`).join(' ');
+      dataSvg += `<path d="${avgPath}" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>`;
+      dataSvg += entries.map(e => `<circle cx="${sx(e.ds).toFixed(1)}" cy="${sy(e.kg).toFixed(1)}" r="2.8" fill="#22d3ee"/>`).join('');
+    }
+    const labels = [0, 0.33, 0.66, 1].map(f => addDays(state.settings.startDate, Math.round(totalD * f)));
+    const xLbls = labels.map(ds => `<text x="${sx(ds).toFixed(1)}" y="${H-8}" text-anchor="middle" fill="#64748b" font-size="9">${fmtDE(ds)}</text>`).join('');
+    const emptyMsg = entries.length ? '' : `<text x="${W/2+10}" y="${H/2-12}" text-anchor="middle" fill="#94a3b8" font-size="10.5">Trage morgens dein Gewicht unter „Heute“ ein</text>`;
+
+    $('weightChartBox').innerHTML = `<svg viewBox="0 0 ${W} ${H}">${grid}<path d="${targetPath}" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3"/>${dataSvg}${xLbls}${emptyMsg}</svg>`;
+  }
+
+  function renderMeas() {
+    const list = $('measList');
+    if (!state.meas.length) { list.innerHTML = '<div class="tiny">Noch keine Maße gespeichert. Start-Check am 31.12.2026!</div>'; return; }
+    const sorted = [...state.meas].sort((a, b) => b.date.localeCompare(a.date));
+    list.innerHTML = sorted.map((m, i) => `
+      <div class="between" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--card2);margin-bottom:6px;font-size:12px">
+        <div><strong>${fmtDE(m.date, true)}</strong> · Br: ${esc(m.chest||'—')} · Sch: ${esc(m.shoulders||'—')} · Ta: ${esc(m.waist||'—')} · Arm: ${esc(m.arm||'—')} · OS: ${esc(m.thigh||'—')}</div>
+        <button class="btn sm danger" data-delm="${esc(m.date)}" style="padding:3px 7px">×</button>
+      </div>`).join('');
+    list.querySelectorAll('[data-delm]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dt = btn.dataset.delm;
+        state.meas = state.meas.filter(x => x.date !== dt);
+        saveState(); renderMeas();
+      });
+    });
+  }
+  $('addMeasBtn').addEventListener('click', () => {
+    const date = $('mDate').value || todayISO();
+    const rec = { date, chest: $('mChest').value, shoulders: $('mShoulders').value, waist: $('mWaist').value, arm: $('mArm').value, thigh: $('mThigh').value };
+    state.meas = state.meas.filter(x => x.date !== date);
+    state.meas.push(rec);
+    saveState();
+    ['mChest','mShoulders','mWaist','mArm','mThigh'].forEach(id => $(id).value = '');
+    renderMeas(); toast('📏 Maße gespeichert');
+  });
+
+  function renderOTQ() {
+    const doneCount = ONE_TIME_QUESTS.filter(q => state.otq[q.id]).length;
+    $('otqPill').textContent = `${doneCount} / ${ONE_TIME_QUESTS.length}`;
+    let html = '', curG = '';
+    ONE_TIME_QUESTS.forEach(q => {
+      if (q.g !== curG) { curG = q.g; html += `<div class="tiny" style="font-weight:800;text-transform:uppercase;letter-spacing:.07em;margin:10px 0 6px;color:var(--cyan2)">${esc(curG)}</div>`; }
+      const d = !!state.otq[q.id];
+      html += `<div class="mcheck ${d?'done':''}" data-otq="${q.id}"><div class="mchk">${d?'✓':''}</div><div class="mtext">${esc(q.t)}</div></div>`;
+    });
+    $('otqList').innerHTML = html;
+    $('otqList').querySelectorAll('[data-otq]').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.otq;
+        state.otq[id] = !state.otq[id];
+        saveState(); renderOTQ();
+      });
+    });
+  }
+
+  /* ---------- VIEW 3: SIMULATOR ---------- */
+  function renderSim() {
+    const startW = Number($('sStart').value);
+    const peakW = Number($('sPeak').value);
+    const cutW = Number($('sCutW').value);
+    const cutR = Number($('sCutR').value);
+    $('sStartLbl').textContent = `${numDE(startW)} kg`;
+    $('sPeakLbl').textContent = `${numDE(peakW)} kg`;
+    $('sCutWLbl').textContent = `${cutW} Wochen`;
+    $('sCutRLbl').textContent = `${numDE(cutR, 2)} kg/Wo.`;
+    $('simEndTxt').textContent = fmtDE(state.settings.endDate, true);
+
+    const cur = simCurve(startW, peakW, cutW, cutR);
+    const ref = simCurve(73, 83.5, 10, 0.55);
+
+    $('simRateVal').textContent = `${cur.bulkRate >= 0 ? '+' : ''}${numDE(cur.bulkRate, 2)}`;
+    $('simOctVal').textContent = `${numDE(cur.endKg)} kg`;
+    $('simCutDate').textContent = fmtDE(cur.cutStart);
+    const bulkKcal = Math.round((cur.bulkRate * 7700) / 7);
+    const cutKcal = Math.round((cutR * 7700) / 7);
+    $('simKcalVal').textContent = `+${bulkKcal} / −${cutKcal}`;
+
+    const badge = $('simBadge');
+    if (cur.bulkRate <= 0.32) { badge.textContent = 'Sauberer Lean Bulk'; badge.className = 'pill ok'; }
+    else if (cur.bulkRate <= 0.42) { badge.textContent = 'Aggressiv (Fett-Risiko)'; badge.className = 'pill warn'; }
+    else { badge.textContent = 'Dirty Bulk — Cut knapp!'; badge.className = 'pill bad'; }
+
+    // SVG
+    const W = 360, H = 195, PL = 34, PR = 12, PT = 14, PB = 26;
+    const wEntries = Object.keys(state.days).filter(ds => state.days[ds].weight !== '' && !isNaN(Number(state.days[ds].weight))).sort();
+    const lastEntry = wEntries.length ? { ds: wEntries[wEntries.length - 1], kg: Number(state.days[wEntries.length - 1].weight) } : null;
+    const allKg = [...cur.pts.map(p => p.kg), ...ref.pts.map(p => p.kg)];
+    if (lastEntry) allKg.push(lastEntry.kg);
+    const minY = Math.floor(Math.min(...allKg) - 1);
+    const maxY = Math.ceil(Math.max(...allKg) + 1);
+    const sx = w => PL + (w / Math.max(1, cur.totalW)) * (W - PL - PR);
+    const sy = kg => PT + ((maxY - kg) / Math.max(1, maxY - minY)) * (H - PT - PB);
+
+    let grid = '';
+    for (let y = minY; y <= maxY; y += Math.max(2, Math.round((maxY - minY) / 4))) {
+      grid += `<line x1="${PL}" y1="${sy(y)}" x2="${W-PR}" y2="${sy(y)}" stroke="#1e2f4b" stroke-width="0.7"/>`;
+      grid += `<text x="${PL-5}" y="${sy(y)+3}" text-anchor="end" fill="#64748b" font-size="9">${y}</text>`;
+    }
+    const cutX = sx(cur.bulkW);
+    const phaseBg = `<rect x="${cutX}" y="${PT}" width="${Math.max(0, sx(cur.totalW-1)-cutX)}" height="${H-PT-PB}" fill="rgba(245,158,11,.08)"/>`;
+    const refPath = ref.pts.map((p, i) => `${i?'L':'M'}${sx(p.w).toFixed(1)},${sy(p.kg).toFixed(1)}`).join(' ');
+    const curPath = cur.pts.map((p, i) => `${i?'L':'M'}${sx(p.w).toFixed(1)},${sy(p.kg).toFixed(1)}`).join(' ');
+    let dot = '';
+    if (lastEntry) {
+      const wPos = Math.max(0, Math.min(cur.totalW, diffDays(state.settings.startDate, lastEntry.ds) / 7));
+      dot = `<circle cx="${sx(wPos).toFixed(1)}" cy="${sy(lastEntry.kg).toFixed(1)}" r="4.5" fill="#10b981" stroke="#080c14" stroke-width="1.5"/>`;
+    }
+    const xTicks = [0, Math.round(cur.totalW/3), cur.bulkW, cur.totalW];
+    const xLbls = xTicks.map(w => `<text x="${sx(w).toFixed(1)}" y="${H-8}" text-anchor="middle" fill="#64748b" font-size="8.5">${fmtDE(addDays(state.settings.startDate, w * 7))}</text>`).join('');
+    $('simChartBox').innerHTML = `<svg viewBox="0 0 ${W} ${H}">${phaseBg}${grid}<path d="${refPath}" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3"/><path d="${curPath}" fill="none" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round"/>${dot}${xLbls}</svg>`;
+
+    // Macro anchor box
+    const bpLow = Math.round(startW * 1.8), bpHigh = Math.round(peakW * 1.9);
+    const cpLow = Math.round(cur.endKg * 2.0), cpHigh = Math.round(cur.endKg * 2.2);
+    $('macroBox').innerHTML = `
+      <div class="kpi"><div class="val" style="font-size:15px">${bpLow}–${bpHigh} g</div><div class="lbl">Protein Bulk (1,8–2,0 g/kg)</div></div>
+      <div class="kpi"><div class="val" style="font-size:15px">${cpLow}–${cpHigh} g</div><div class="lbl">Protein Cut (2,0–2,2 g/kg)</div></div>
+      <div class="kpi"><div class="val" style="font-size:15px">${Math.round(startW*0.8)}–${Math.round(peakW*0.8)} g</div><div class="lbl">Fett Bulk (~0,8 g/kg)</div></div>
+      <div class="kpi"><div class="val" style="font-size:15px">3.000–3.200</div><div class="lbl">Start-kcal (MacroFactor regelt)</div></div>`;
+
+    // Split overview
+    const order = [1, 2, 3, 4, 5, 6, 0];
+    $('splitOverview').innerHTML = order.map(wd => {
+      const sp = state.split[wd];
+      return `<div class="between" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--card2);margin-bottom:6px">
+        <div><strong style="font-size:13px">${WD_LONG[wd]}: ${esc(sp.label)}</strong><div class="tiny">${esc(sp.focus)}</div></div>
+        <span class="pill ${sp.locked?'warn':(sp.gym?'cyan':'')}">${sp.locked?'Gesperrt':(sp.gym?'Gym':'Rest')}</span>
+      </div>`;
+    }).join('');
+  }
+  ['sStart','sPeak','sCutW','sCutR'].forEach(id => $(id).addEventListener('input', renderSim));
+  $('simReset').addEventListener('click', () => {
+    $('sStart').value = 73; $('sPeak').value = 83.5; $('sCutW').value = 10; $('sCutR').value = 0.55;
+    renderSim();
+  });
+  $('simSave').addEventListener('click', () => {
+    state.sim = { startW: Number($('sStart').value), peakW: Number($('sPeak').value), cutW: Number($('sCutW').value), cutR: Number($('sCutR').value) };
+    saveState(); toast('📈 Simulator-Zielwerte gespeichert');
+  });
+
+  /* ---------- VIEW 4: GUIDE ---------- */
+  function renderGuide() {
+    const cats = ['Alle', ...new Set(GUIDE_ITEMS.map(x => x.cat))];
+    $('guideChips').innerHTML = cats.map(c => `<button class="chip ${guideCat===c?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+    $('guideChips').querySelectorAll('[data-cat]').forEach(btn => {
+      btn.addEventListener('click', () => { guideCat = btn.dataset.cat; renderGuide(); });
+    });
+    const q = ($('guideSearch').value || '').trim().toLowerCase();
+    const filtered = GUIDE_ITEMS.filter(it => (guideCat === 'Alle' || it.cat === guideCat) && (!q || (it.title + ' ' + it.cat + ' ' + it.body).toLowerCase().includes(q)));
+    $('guideList').innerHTML = filtered.length
+      ? filtered.map((it, i) => `<details class="acc" ${i===0 && q ? 'open' : (i===0 && guideCat!=='Alle' ? 'open' : '')}><summary><span>${esc(it.title)}</span></summary><div class="acc-b">${it.body}</div></details>`).join('')
+      : '<div class="card"><div class="sub">Keine Treffer im Guide.</div></div>';
+  }
+  $('guideSearch').addEventListener('input', renderGuide);
+
+  /* ---------- VIEW 5: SETTINGS & BACKUP ---------- */
+  function renderSettings() {
+    $('setStartDate').value = state.settings.startDate;
+    $('setPenaltyStart').value = state.settings.penaltyStart;
+    $('setEndDate').value = state.settings.endDate;
+    $('setWaterTrain').value = state.settings.waterTrain;
+    $('setWaterRest').value = state.settings.waterRest;
+    $('sStart').value = state.sim.startW;
+    $('sPeak').value = state.sim.peakW;
+    $('sCutW').value = state.sim.cutW;
+    $('sCutR').value = state.sim.cutR;
+
+    const order = [1, 2, 3, 4, 5, 6, 0];
+    $('splitEditor').innerHTML = order.map(wd => {
+      const sp = state.split[wd];
+      return `<div style="display:grid;grid-template-columns:40px 1fr 90px;gap:6px;align-items:center;margin-bottom:6px">
+        <strong style="font-size:12px;color:var(--muted)">${WD_SHORT[wd]}</strong>
+        <input class="inp" data-sp-lbl="${wd}" value="${esc(sp.label)}" style="padding:7px 9px;font-size:14px">
+        <select data-sp-type="${wd}" style="padding:7px 6px;font-size:13px">
+          <option value="gym" ${sp.gym && !sp.locked ? 'selected':''}>Gym</option>
+          <option value="rest" ${!sp.gym && !sp.locked ? 'selected':''}>Recovery</option>
+          <option value="locked" ${sp.locked ? 'selected':''}>Gesperrt</option>
+        </select>
+      </div>`;
+    }).join('');
+
+    const rawBytes = (localStorage.getItem(STORAGE_KEY) || '').length;
+    $('storageBadge').textContent = `${(rawBytes / 1024).toFixed(1)} KB`;
+    $('backupInfo').textContent = state.settings.lastBackup
+      ? `Letztes Backup: ${fmtDE(state.settings.lastBackup, true)} (${diffDays(state.settings.lastBackup, todayISO())} Tage her)`
+      : 'Noch kein Backup exportiert — nach jedem Monat (Boss-Check) sichern!';
+  }
+
+  $('saveSettingsBtn').addEventListener('click', () => {
+    const s = $('setStartDate').value, p = $('setPenaltyStart').value, e = $('setEndDate').value;
+    if (!s || !e || s >= e) { toast('Ungültiges Datum!'); return; }
+    state.settings.startDate = s;
+    state.settings.penaltyStart = p || s;
+    state.settings.endDate = e;
+    state.settings.waterTrain = Math.max(1, Number($('setWaterTrain').value) || 3.5);
+    state.settings.waterRest = Math.max(1, Number($('setWaterRest').value) || 3.0);
+    saveState(); toast('✅ Einstellungen gespeichert'); renderTopPill();
+  });
+
+  $('saveSplitBtn').addEventListener('click', () => {
+    [0,1,2,3,4,5,6].forEach(wd => {
+      const lbl = document.querySelector(`[data-sp-lbl="${wd}"]`).value.trim() || DEFAULT_SPLIT[wd].label;
+      const t = document.querySelector(`[data-sp-type="${wd}"]`).value;
+      state.split[wd] = { ...state.split[wd], label: lbl, gym: t === 'gym', locked: t === 'locked' };
+    });
+    saveState(); toast('✅ Wochensplit aktualisiert');
+  });
+
+  $('exportBtn').addEventListener('click', () => {
+    state.settings.lastBackup = todayISO();
+    saveState();
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `glowup-2027-backup-${todayISO()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    renderSettings();
+    toast('⬇ JSON-Backup geladen');
+  });
+
+  $('copyJsonBtn').addEventListener('click', async () => {
+    try {
+      state.settings.lastBackup = todayISO();
+      saveState();
+      await navigator.clipboard.writeText(JSON.stringify(state));
+      renderSettings();
+      toast('📋 Backup in Zwischenablage!');
+    } catch {
+      $('importText').value = JSON.stringify(state);
+      toast('Text unten im Feld bereit zum Kopieren');
+    }
+  });
+
+  function importJsonString(str) {
+    try {
+      const obj = JSON.parse(str);
+      if (!obj || typeof obj !== 'object' || !obj.days) { toast('Ungültiges Backup-Format!'); return; }
+      const base = freshState();
+      state = {
+        ...base, ...obj,
+        settings: { ...base.settings, ...(obj.settings || {}) },
+        sim: { ...base.sim, ...(obj.sim || {}) },
+        split: { ...base.split, ...(obj.split || {}) },
+        days: obj.days || {}, boss: obj.boss || {}, otq: obj.otq || {},
+        meas: Array.isArray(obj.meas) ? obj.meas : []
+      };
+      saveState();
+      $('importText').value = '';
+      renderSettings(); renderToday();
+      toast('✅ Backup wiederhergestellt!');
+    } catch { toast('JSON konnte nicht gelesen werden!'); }
+  }
+  $('importFile').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => importJsonString(String(r.result || ''));
+    r.readAsText(f);
+    e.target.value = '';
+  });
+  $('importTextBtn').addEventListener('click', () => {
+    const txt = $('importText').value.trim();
+    if (!txt) { toast('Bitte JSON einfügen'); return; }
+    importJsonString(txt);
+  });
+
+  $('resetBtn').addEventListener('click', () => {
+    openModal(
+      'Wirklich alles löschen?',
+      'Alle XP, Tages-Logs, Maße und Boss-Checks werden dauerhaft vom Handy gelöscht. Tippe zur Sicherheit RESET ein.',
+      '<input class="inp" id="resetConfirmInp" placeholder="RESET eintippen">',
+      () => {
+        const val = ($('resetConfirmInp').value || '').trim().toUpperCase();
+        if (val !== 'RESET') { toast('Abgebrochen (nicht RESET)'); return; }
+        localStorage.removeItem(STORAGE_KEY);
+        state = freshState();
+        selectedDate = clampInitialDate();
+        saveState(); renderSettings(); renderToday();
+        toast('App zurückgesetzt');
+      },
+      'Endgültig löschen'
+    );
+  });
+
+  /* ---------- INIT ---------- */
+  $('sStart').value = state.sim.startW;
+  $('sPeak').value = state.sim.peakW;
+  $('sCutW').value = state.sim.cutW;
+  $('sCutR').value = state.sim.cutR;
+  renderToday();
+  renderTimer();
+
+  /* ---------- OFFLINE SERVICE WORKER & PERSISTENCE ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    });
+  }
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
